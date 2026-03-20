@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MedX Hub - Official Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #000000;
+      --surface: #ffffff;
+      --bg: #f5f5f7;
+      --border: #e5e5ea;
+      --text: #1d1d1f;
+      --text-muted: #86868b;
+      --accent: #0071e3;
+      --danger: #ff3b30;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background-color: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+    
+    /* Sidebar Navigation */
+    .sidebar { width: 280px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 2rem 1.5rem; }
+    .sidebar .brand { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 3rem; color: var(--primary); display: flex; align-items: center; gap: 0.5rem; }
+    .sidebar .brand::before { content: ''; display: inline-block; width: 12px; height: 12px; background: var(--accent); border-radius: 50%; }
+    
+    .nav-links { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; flex-grow: 1; }
+    .nav-item { padding: 0.8rem 1rem; border-radius: 10px; cursor: pointer; font-weight: 500; color: var(--text-muted); transition: all 0.2s ease; display: flex; align-items: center; gap: 1rem; }
+    .nav-item:hover { background: var(--bg); color: var(--text); }
+    .nav-item.active { background: var(--primary); color: var(--surface); }
+    
+    .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 0.8rem; }
+    .btn-action { width: 100%; padding: 0.8rem; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 0.9rem; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--bg); }
+    .btn-danger { background: rgba(255, 59, 48, 0.1); color: var(--danger); }
+    .btn-danger:hover { background: var(--danger); color: white; }
+
+    /* Main Content Area */
+    .main-content { flex-grow: 1; display: flex; flex-direction: column; overflow-y: auto; }
+    
+    .topbar { background: rgba(255,255,255,0.8); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); padding: 1.5rem 3rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+    .topbar h2 { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.5px; }
+    
+    .admin-profile { display: flex; align-items: center; gap: 1rem; font-weight: 600; font-size: 0.9rem; }
+    .avatar { width: 36px; height: 36px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .badge { background: var(--accent); color: white; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+
+    .content-wrapper { padding: 3rem; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+    /* Stat Cards */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 3rem; }
+    .stat-card { background: var(--surface); padding: 1.5rem; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 4px 20px rgba(0,0,0,0.02); }
+    .stat-card h3 { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; }
+    .stat-card p { font-size: 2.5rem; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+
+    /* Management Area */
+    .management-panel { background: var(--surface); border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 10px 40px rgba(0,0,0,0.03); overflow: hidden; }
+    
+    .tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 1rem; background: #fafafa; }
+    .tab { padding: 1.2rem 2rem; border: none; background: transparent; cursor: pointer; font-weight: 600; color: var(--text-muted); font-size: 0.95rem; border-bottom: 2px solid transparent; transition: all 0.2s; }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    
+    .panel-body { padding: 2rem; }
+    
+    /* Form Styles */
+    .input-group { margin-bottom: 1.5rem; display: flex; flex-direction: column; }
+    .input-group label { font-weight: 600; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .input-group input, .input-group select { padding: 1rem; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 1rem; background: var(--bg); transition: 0.2s; color: var(--text); }
+    .input-group input:focus, .input-group select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1); background: var(--surface); }
+    
+    .btn-create { background: var(--primary); color: white; border: none; padding: 1rem 2rem; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.2s; width: auto; display: inline-flex; align-items: center; gap: 0.5rem; }
+    .btn-create:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+
+    /* Data Table */
+    .data-table-header { padding: 1rem 2rem; background: var(--bg); font-weight: 700; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); border-top: 1px solid var(--border); margin-top: 2rem;}
+    .list-item { padding: 1.2rem 2rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
+    .list-item:hover { background: #fafafa; }
+    .item-title { font-weight: 600; color: var(--text); font-size: 1.05rem; margin-bottom: 0.2rem;}
+    .item-meta { color: var(--text-muted); font-size: 0.85rem; }
+    
+    .delete-btn { background: transparent; color: var(--danger); border: 1px solid rgba(255, 59, 48, 0.3); padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+    .delete-btn:hover { background: var(--danger); color: white; border-color: var(--danger); }
+  </style>
+</head>
+<body>
+
+  <!-- Premium Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">MedX Hub</div>
+    
+    <ul class="nav-links">
+      <li class="nav-item active"><span>Database & Taxonomy</span></li>
+      <li class="nav-item"><span>User Access Logs</span></li>
+      <li class="nav-item"><span>Security Rules (RLS)</span></li>
+      <li class="nav-item"><span>Storage Buckets</span></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <button onclick="alert('Session securely terminated.');window.close();" class="btn-action btn-danger">End Admin Session</button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main-content">
+    <header class="topbar">
+      <h2>Database Manager</h2>
+      <div class="admin-profile">
+        <span class="badge">SECURE ADMIN</span>
+        <span>Administrator</span>
+        <div class="avatar">A</div>
+      </div>
+    </header>
+
+    <div class="content-wrapper">
+      
+      <!-- Live Statistics -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3>Total Subjects</h3>
+          <p id="stat-subj">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Total Topics</h3>
+          <p id="stat-top">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Total Active Media</h3>
+          <p id="stat-med">0</p>
+        </div>
+      </div>
+
+      <!-- Live Management Interface -->
+      <div class="management-panel">
+        <div class="tabs">
+          <button class="tab active" onclick="setMode('subject')" id="tab-subject">Manage Subjects</button>
+          <button class="tab" onclick="setMode('topic')" id="tab-topic">Manage Topics</button>
+          <button class="tab" onclick="setMode('content')" id="tab-content">Upload Content</button>
+        </div>
+        
+        <div class="panel-body">
+          <form onsubmit="handleSubmit(event)">
+            <div id="dynamic-form"></div>
+            <button type="submit" class="btn-create" id="submit-btn">+ Create</button>
+          </form>
+        </div>
+        
+        <div id="table-header-inject"></div>
+        <div id="data-list"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // In-memory Database matching Sandbox format
+    let db = {
+      years: [
+        { id: 'y1', name: '1st Year BAMS' },
+        { id: 'y2', name: '2nd Year BAMS' },
+        { id: 'y3', name: '3rd Year BAMS' },
+        { id: 'y4', name: 'Final Year BAMS' }
+      ],
+      subjects: [
+        { id: 's1', year_id: 'y1', name: 'Anatomy (Rachana Sharir)' },
+        { id: 's2', year_id: 'y2', name: 'Pathology (Nidan)' }
+      ],
+      topics: [
+        { id: 't1', subject_id: 's1', name: 'Upper Limb Bones' }
+      ],
+      contents: []
+    };
+
+    // Load DB from localStorage seamlessly
+    if (localStorage.getItem('med_x_hub_db')) {
+        db = JSON.parse(localStorage.getItem('med_x_hub_db'));
+        // Migration hook just in case for admin map display
+        db.contents.forEach(c => { if(c.type === 'image') c.type = 'infographic'; });
+    } else {
+        localStorage.setItem('med_x_hub_db', JSON.stringify(db));
+    }
+
+    function saveDB() {
+        localStorage.setItem('med_x_hub_db', JSON.stringify(db));
+        updateStats();
+    }
+
+    let currentMode = 'subject';
+
+    function uuidv4() { return 'id-' + Math.random().toString(36).substr(2, 9); }
+
+    function updateStats() {
+       document.getElementById('stat-subj').innerText = db.subjects.length;
+       document.getElementById('stat-top').innerText = db.topics.length;
+       document.getElementById('stat-med').innerText = db.contents.length;
+    }
+
+    // Cascade rendering function
+    function renderForm() {
+      const fc = document.getElementById('dynamic-form');
+      const submitBtn = document.getElementById('submit-btn');
+      
+      let html = `<div class="input-group"><label>Display Title</label><input type="text" id="f-name" placeholder="Enter title..." required></div>`;
+
+      let yearOpts = `<option value="">-- Select Target Year --</option>` + db.years.map(y => `<option value="${y.id}">${y.name}</option>`).join('');
+      html += `<div class="input-group"><label>Target Audience (Year)</label><select id="f-year" required onchange="renderSubjectDropdown()">${yearOpts}</select></div>`;
+
+      if (currentMode === 'topic' || currentMode === 'content') {
+        html += `<div class="input-group"><label>Assign to Subject</label><select id="f-subject" required disabled onchange="renderTopicDropdown()"><option value="">-- Select Subject First --</option></select></div>`;
+      }
+
+      if (currentMode === 'content') {
+        html += `
+          <div class="input-group"><label>Assign to Topic</label><select id="f-topic" required disabled><option value="">-- Select Topic --</option></select></div>
+          <div style="display:grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
+            <div class="input-group"><label>Media Format</label>
+              <select id="f-type" required>
+                <option value="video">Video (Bunny Stream / YouTube)</option>
+                <option value="audio">Audio Link</option>
+                <option value="pdf">Document (PDF)</option>
+                <option value="pyq">PYQ</option>
+                <option value="shortnotes">Short Notes</option>
+                <option value="infographic">Infographic Display</option>
+                <option value="chart">Chart Display</option>
+              </select>
+            </div>
+            <div class="input-group"><label>Direct URL / CDN Link</label><input type="url" id="f-url" placeholder="https://" required></div>
+          </div>`;
+      }
+
+      fc.innerHTML = html;
+      submitBtn.innerText = `+ Save New ${currentMode.charAt(0).toUpperCase() + currentMode.slice(1)}`;
+      
+      if (currentMode === 'content') {
+        const fTopic = document.getElementById('f-topic');
+        if(fTopic) fTopic.addEventListener('change', renderList);
+      }
+      
+      renderList();
+    }
+
+    function renderSubjectDropdown() {
+      if (currentMode === 'subject') return; 
+      const yearId = document.getElementById('f-year').value;
+      const subjSelect = document.getElementById('f-subject');
+      subjSelect.disabled = !yearId;
+      
+      const filtered = db.subjects.filter(s => s.year_id === yearId);
+      subjSelect.innerHTML = `<option value="">-- Select Subject --</option>` + filtered.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      
+      if (currentMode === 'content') renderTopicDropdown(); 
+      renderList(); 
+    }
+
+    function renderTopicDropdown() {
+      if (currentMode !== 'content') return;
+      const subjId = document.getElementById('f-subject').value;
+      const topicSelect = document.getElementById('f-topic');
+      topicSelect.disabled = !subjId;
+      
+      const filtered = db.topics.filter(t => t.subject_id === subjId);
+      topicSelect.innerHTML = `<option value="">-- Select Topic --</option>` + filtered.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+    }
+
+    function renderList() {
+      const list = document.getElementById('data-list');
+      const headerInject = document.getElementById('table-header-inject');
+      
+      headerInject.innerHTML = `<div class="data-table-header">Active ${currentMode.charAt(0).toUpperCase() + currentMode.slice(1)}s Directory</div>`;
+      
+      let html = '';
+      let items = [];
+      if (currentMode === 'subject') items = db.subjects;
+      else if (currentMode === 'topic') items = db.topics;
+      else if (currentMode === 'content') {
+        items = db.contents;
+        const topicId = document.getElementById('f-topic') ? document.getElementById('f-topic').value : null;
+        if (topicId) {
+           items = items.filter(c => c.topic_id === topicId);
+        } else {
+           html += `<div style="padding: 2rem; color: var(--text-muted); text-align: center;">Select a specific topic above to filter media, or view the entire repository below.</div>`;
+        }
+      }
+      
+      if (items.length === 0) {
+        html += `<div style="padding: 3rem; color: var(--text-muted); text-align: center; font-weight: 500;">No records found in this category.</div>`;
+      } else {
+        items.forEach(item => {
+          let parentName = "";
+          let extraInfo = "";
+          
+          if (currentMode === 'subject') {
+            parentName = db.years.find(y => y.id === item.year_id)?.name || 'Unknown';
+          } else if (currentMode === 'topic') {
+            parentName = db.subjects.find(s => s.id === item.subject_id)?.name || 'Unknown';
+          } else if (currentMode === 'content') {
+            parentName = db.topics.find(t => t.id === item.topic_id)?.name || 'Unknown';
+            extraInfo = `<div style="margin-top:0.4rem; color:var(--text-muted); font-size:0.8rem; padding: 0.3rem 0.6rem; background: var(--bg); border-radius: 6px; display:inline-block;">Format: <strong>${item.type.toUpperCase()}</strong> &nbsp;|&nbsp; Target: ${item.url}</div>`;
+          }
+          
+          let displayName = item.name || (item.type ? item.type.toUpperCase() + ' Link' : 'Unnamed Item');
+          
+          html += `
+            <div class="list-item">
+              <div>
+                 <div class="item-title">${displayName}</div>
+                 <div class="item-meta">Associated Parent: <strong>${parentName}</strong></div>
+                 ${extraInfo}
+              </div>
+              <button class="delete-btn" onclick="deleteItem('${currentMode}', '${item.id}')">Remove</button>
+            </div>`;
+        });
+      }
+      list.innerHTML = html;
+    }
+
+    function deleteItem(type, id) {
+      if (!confirm(`Confirm removal? This will permanently cascade-delete all child records tied to this ${type}.`)) return;
+      
+      if (type === 'subject') {
+        db.subjects = db.subjects.filter(s => s.id !== id);
+        db.topics = db.topics.filter(t => t.subject_id !== id);
+      } else if (type === 'topic') {
+        db.topics = db.topics.filter(t => t.id !== id);
+      } else if (type === 'content') {
+        db.contents = db.contents.filter(c => c.id !== id);
+      }
+      saveDB();
+      renderList();
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('f-name').value;
+      const year = document.getElementById('f-year') ? document.getElementById('f-year').value : null;
+      
+      if (currentMode === 'subject') {
+        db.subjects.push({ id: uuidv4(), year_id: year, name: name });
+      } else if (currentMode === 'topic') {
+        const subj = document.getElementById('f-subject').value;
+        db.topics.push({ id: uuidv4(), subject_id: subj, name: name });
+      } else if (currentMode === 'content') {
+        const topic = document.getElementById('f-topic').value;
+        const type = document.getElementById('f-type').value;
+        let url = document.getElementById('f-url').value;
+        
+        // Extract src if user pasted iframe embed code
+        if (url.includes('<iframe')) {
+            const match = url.match(/src="([^"]+)"/);
+            if (match) url = match[1];
+        }
+        
+        db.contents.push({ id: uuidv4(), topic_id: topic, name: name, type: type, url: url });
+      }
+      
+      saveDB();
+      document.getElementById('f-name').value = '';
+      if(document.getElementById('f-url')) document.getElementById('f-url').value = '';
+      renderList();
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + mode).classList.add('active');
+      renderForm();
+    }
+
+    // Initialize Dashboard
+    updateStats();
+    setMode('subject');
+  </script>
+</body>
+</html>
